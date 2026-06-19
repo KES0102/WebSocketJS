@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+  </head>
+  <body>
+    <h1 id="header">Page chatDgek</h1>    <form>
+      <input type="text" name="inputMessage"><br><br>
+      <input type="submit" value="Отправить">
+    </form>
+    <div id="divHistory"></div>
+
+ 
+    
+
+
+
+
+<script>
+  // Socket создание
+const myWs = new WebSocket('wss://olivine-relieved-dinosaur.glitch.me/');
+  
+  
+// Открытие Socket
+myWs.onopen = function () {
+  console.log('connect');
+  
+  myWs.send( JSON.stringify({
+    action: 'wsAdd', 
+    name: getCookie("name"),
+    password: getCookie("password")
+  }) )
+  
+};
+// Сообщение от сервера
+myWs.onmessage = function (mes) {
+  //const message = JSON.parse(mes);
+  const div = document.getElementById("divHistory");
+  div.innerHTML = mes.data;
+  console.log( mes.data);
+};
+//
+function wsSendEcho(value) {
+  myWs.send(JSON.stringify({action: 'ECHO', data: value.toString()}));
+}
+//
+function wsSendPing() {
+  myWs.send(JSON.stringify({action: 'PING'}));
+}
+console.log(document.cookie)
+
+// возвращает куки с указанным name,
+// или undefined, если ничего не найдено
+function getCookie(name) {
+  let matches = document.cookie.match(new RegExp(
+    "(?:^|; )" + name.replace(/([\.$?*|{}\(\)\[\]\\\/\+^])/g, '\\$1') + "=([^;]*)"
+  ));
+  return matches ? decodeURIComponent(matches[1]) : undefined;
+}
+
+
+//Отправка сообщения
+let form = document.forms[0];
+  form.addEventListener("submit", (event)=>{
+    event.preventDefault();
+    const message = form.inputMessage.value;
+    form.inputMessage.value="";
+    document.cookie=`recipient=Anna; SameSite=None`;
+    myWs.send( JSON.stringify({
+      action: "sendMessage",
+      data: message,
+      sender: getCookie("name"),
+      recipient: "Anna"
+    }) )
+  })
+</script>
+  </body>
+  </html>

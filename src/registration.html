@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="./styles.css" type="text/css" rel="stylesheet">
+  </head>
+  <body>
+    <div class="divBody">
+    <h1 id="header" style="text-align:center; "><i> Регистрация на Сайте</i></h1>
+    
+    <div class="container">
+
+    <form class="form" method="post" action='/registration'>
+
+      <p class="pInput"><label><span style="color: #636262;">(a-z, 0-9, _ )</span>nik:</label>
+        <input id="nik" name="nik" type="text" required minlength="4" maxlength="10" autocomplete="off" ></p>
+      <p class="pInput"><label>password:</label>
+        <input name="password" type="password" required minlength="4" maxlength="10" autocomplete="off" ></p>
+      <p class="pInput"><input name="submit" class="inputSubmit" type="submit" value="зарегистироваться" disabled></p>
+    </form>
+    <hr style="margin:10px ;">
+    <div class="divReg">
+      или <a href="/">войдите</a>
+    </div>
+    
+  </div><br>
+</div>
+<script>
+
+//Отправка формы
+let form = document.forms[0];
+form.addEventListener("submit", sendRegistration);
+
+function sendRegistration(event){//отправка формы-событие
+  event.preventDefault();
+  document.cookie = `name=${form.nik.value}`;
+  document.cookie = `password=${form.password.value}`;
+  console.log(document.cookie);
+  fetch("/registration", {
+  method: "POST",
+  headers: {"accept": "application/json", "Content-type": "application/json"},
+  body: JSON.stringify( {'nik': form.nik.value, 'password': form.password.value} )
+}).then( (res)=>{
+  return res.text()
+}).then( (resText)=>{
+  if(resText=="true"){
+    // DIV user создан
+    createDivMessege(`Пользователь ${form.nik.value} создан`, document.querySelector(".container"), "big")
+    
+    //setTimeout(()=>window.location.href="http://localhost:3000/", 2000)
+  }
+})
+
+}
+
+// События изменнеия input для валидации сервером ч/з fetch()
+document.forms[0].nik.addEventListener("input", inputValidation)
+
+function inputValidation(event){
+  //event.target.setCustomValidity("");
+  fetch("/registrationValidationInput", {
+  method: "POST",
+  headers: {"accept": "application/json", "Content-type": "application/json"},
+  body: JSON.stringify( {nik: event.target.value} )
+}).then( (res)=>{
+  return res.text();
+}).then( (resText)=>{
+
+  // если есть не валидные символы в nik
+  if(resText=="!w"){
+    console.log("!w");
+    document.forms[0].submit.disabled=true;
+    //nik.setCustomValidity();
+    // 
+    // event.target.setCustomValidity("KKKK")
+    const div=document.querySelector(".divError")
+    if(div) div.remove();
+    event.target.classList.add("inputBadValidation");
+    createDivMessege("Допустиме символы a-z,A-Z,_,0-9", event.target, "small");
+    //return;
+  }
+
+  // Если не уникален nik
+  if(resText=="false"){
+    document.forms[0].submit.disabled=true;
+    const div=document.querySelector(".divError")
+    if(div) div.remove();
+    console.log("Не уникальный ник");
+    event.target.classList.add("inputBadValidation");
+    createDivMessege("nik уже существует", event.target, "small")
+    return
+  }
+
+  // Если уникален nik
+  if(resText=="true"){
+   
+    const div=document.querySelector(".divError")
+    if(div) div.remove();
+    event.target.classList.remove("inputBadValidation")
+    console.log("Уникальный ник");
+    document.forms[0].submit.disabled=false;
+    return 
+  }
+  //console.log("ХЗ")
+}).catch(err=>console.log(err))
+}
+
+// Мое сообщение об ошибке валидации над полем nik
+function createDivMessege(message, elem, size){
+  const divError=document.createElement("div");
+  const divRegOk = document.createElement("div");
+  // Сообщение над input
+  if(size=="small"){
+    divError.innerHTML=message;
+    const coords=elem.getBoundingClientRect()
+    divError.style.left=coords.left-10+'px';
+    divError.style.top=coords.bottom+'px';
+    divError.style.width=coords.width+20+'px';
+
+    divError.classList.add("divError");
+    document.body.append(divError);
+    setTimeout(()=>divError.remove(), 3000);
+  
+    addOpacity(+divError.style.opacity);
+  }  
+  
+  function addOpacity(opacity){
+    function f(){
+      opacity+=0.04;
+      divError.style.opacity=opacity;
+      if(opacity>=1)return;
+      setTimeout(f, 10)
+    }
+    f();
+  }
+  
+  setTimeout(clearOpacity, 2500, 1)
+  function clearOpacity(op){
+    function f(){
+      
+      op-=0.04;
+      
+      divError.style.opacity=""+op;
+      if(op<=0)return;
+      setTimeout(f, 10)
+    }
+    f();
+  }
+  // Сообщение об успешной регистрации
+  if(size=="big"){
+    divRegOk.innerHTML=message;
+    const coords=elem.getBoundingClientRect();
+    //divRegOk.classList.add("divRegOk");
+
+    // divRegOk.style.left=coords.left+10+'px';
+     //divRegOk.style.top=coords.bottom+50+'px';
+    // divRegOk.style.width=coords.width+'px';
+
+    document.querySelector(".container").innerHTML=
+    `<div class='divRegOk'>${message} <a href='http://localhost:3000' >Перейти к авторизации</a> </div>`;
+  }
+    
+}
+
+
+
+</script>
+<script>
+    //console.log(document.cookie)
+  </script>
+  </body>
+</html

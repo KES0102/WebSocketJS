@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="./styles.css" type="text/css" rel="stylesheet">
+  </head>
+  <body>
+    <div class="divBody">
+    <h1 id="header" style="text-align:center; "><i> Вход на Сайт</i></h1>
+    
+    <div class="container">
+
+    <form class="form" method="post" action='/chat'>
+
+      <p class="pInput"><label>nik  :</label><input name="nik"  type="text" required minlength="4" maxlength="10" autocomplete="off"></p>
+      <p class="pInput"><label>password:</label><input name="password" type="password" required minlength="4" maxlength="10" autocomplete="off"></p>
+      <p class="pInput"><input class="inputSubmit" name="submit" type="submit" value="Войти" disabled></p>
+    </form>
+    <hr>
+    <div class="divReg">
+      или <a href="/registartion">перейти к регистрации</a>
+    </div>
+    
+  </div><br>
+  
+</div>
+
+<script>
+
+// Событие input - Отправка fetch для валидации
+let form = document.forms[0];
+document.forms[0].nik.addEventListener("input", inputValidation);
+
+function inputValidation(event){
+  document.forms[0].submit.disabled=true;
+    document.cookie = `name=${form.nik.value}`;
+    document.cookie = `password=${form.password.value}`;
+    console.log(document.cookie);
+    //event.target.setCustomValidity("");
+    fetch("/loginValidationInput", {
+      method: "POST",
+      headers: {"accept": "application/json", "Content-type": "application/json"},
+      body: JSON.stringify( {nik: event.target.value} )
+    }).then( (res)=>{
+      return res.text();
+    }).then( (resText)=>{
+
+    // если есть не валидные символы в nik
+    if(resText=="!w"){
+      document.forms[0].submit.disabled=true;
+      console.log("!w");
+      document.forms[0].submit.disabled=true;
+      //nik.setCustomValidity();
+      // 
+      // event.target.setCustomValidity("KKKK")
+      const div=document.querySelector(".divError")
+
+      if(div) div.remove();
+      event.target.classList.add("inputBadValidation");
+      createDivMessege("Допустиме символы a-z,A-Z,_,0-9", event.target, "small");
+    //return;
+
+    // Валидный nik
+    }else if(resText=="Ok") {
+      event.target.classList.remove("inputBadValidation");
+      const div=document.querySelector(".divError");
+      document.forms[0].submit.disabled=false;
+      if(div) div.remove();
+    }
+
+    //console.log("ХЗ")
+   }).catch(err=>console.log(err))
+}
+
+// Мое сообщение об ошибке валидации над полем nik
+function createDivMessege(message, elem, size){
+  const divError=document.createElement("div");
+  const divRegOk = document.createElement("div");
+  // Сообщение над input
+  if(size=="small"){
+    divError.innerHTML=message;
+    const coords=elem.getBoundingClientRect()
+    divError.style.left=coords.left-10+'px';
+    divError.style.top=coords.bottom+'px';
+    divError.style.width=coords.width+20+'px';
+
+    divError.classList.add("divError");
+    document.body.append(divError);
+    setTimeout(()=>divError.remove(), 3000);
+  
+    addOpacity(+divError.style.opacity);
+  }  
+  
+  function addOpacity(opacity){
+    function f(){
+      opacity+=0.04;
+      divError.style.opacity=opacity;
+      if(opacity>=1)return;
+      setTimeout(f, 10)
+    }
+    f();
+  }
+  
+  setTimeout(clearOpacity, 2500, 1)
+  function clearOpacity(op){
+    function f(){
+      op-=0.04;      
+      divError.style.opacity=""+op;
+      if(op<=0)return;
+      setTimeout(f, 10)
+    }
+    f();
+  }
+  /* // Сообщение об успешной регистрации
+  if(size=="big"){
+    divRegOk.innerHTML=message;
+    const coords=elem.getBoundingClientRect();
+    //divRegOk.classList.add("divRegOk");
+
+    // divRegOk.style.left=coords.left+10+'px';
+     //divRegOk.style.top=coords.bottom+50+'px';
+    // divRegOk.style.width=coords.width+'px';
+
+    document.querySelector(".container").innerHTML=
+    `<div class='divRegOk'>${message} <a href='http://localhost:3000' >Перейти к авторизации</a> </div>`;
+  } */
+    
+}
+
+// Событие отправка формы - проверка совпадают ли логин пароль
+form.addEventListener("submit", login);
+function login(event){
+  console.log("form")
+  event.preventDefault();
+  
+  fetch("/login", {
+      method: "POST",
+      headers: {"accept": "application/json", "Content-type": "application/json"},
+      body: JSON.stringify( {"nik": form.nik.value, 'password': form.password.value} )
+    }).then( (res)=>{
+      return res.text();
+    }).then( (resText)=>{
+      console.log(resText)
+      switch (resText){
+        case '-1':
+          createDivMessege("Такой nik не существует", form.nik, "small");
+          break;
+        case '0':          
+          createDivMessege("nik и пароль не совпадают", form.nik, "small");
+          break;
+        case '1':
+          //form.submit();
+          let formTemp = document.createElement('form');
+          formTemp.action = '/chat';
+          formTemp.method = 'POST';
+          //formTemp.formData=
+          formTemp.innerHTML = `<input name='nik' value=${form.nik.value}>
+          <input name='password' value=${form.password.value}>`;
+          formTemp.style.display = 'none'
+          // перед отправкой формы, её нужно вставить в документ
+          document.body.append(formTemp);
+          formTemp.submit();
+            break;
+      }
+      }
+
+    )
+}
+
+    </script>
+    <script>console.log(document.cookie)</script>
+  </body>
+</html>

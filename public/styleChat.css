@@ -1,0 +1,63 @@
+html{
+    height: 100%;
+    width:100%
+}
+body{
+    height: 100%;
+    width: 100%;
+}
+
+.divButton{
+    /* border: 2px solid rgb(114, 108, 108); */
+    display: inline-block;
+    overflow-y:auto;
+    max-height: 50%;
+    min-height: 50%;
+    width: 30%;
+    min-width: 100px;
+    border: 1px solid rgb(185, 34, 34);
+}
+
+.divChat{
+    display: inline-block;
+    border: 1px solid rgb(34, 185, 92);
+    overflow-y:auto;
+    min-height: 50%;
+    max-height: 50%;
+    width: 60%;
+    min-width: 100px;
+}
+
+.button{
+    min-width: 50px;
+    width: 90%;
+    border: 1px solid rgb(185, 34, 34);
+    border-radius: 5px;
+    box-shadow: 1px 1px 1px rgb(53, 85, 53);
+}
+.buttonClick{
+    background-color: rgb(118, 20, 20)
+
+}
+
+.divUser1{
+    /* display: inline-block; */
+    
+  text-align:left
+}
+.divUser2{
+    /* display: inline-block; */
+    
+  text-align:right
+}
+.spanUser1{
+    /* border: 1px solid rgb(185, 34, 34); */
+   width: 100px;
+  color:rgb(5, 85, 5)
+}
+.spanUser2{
+    /* border: 1px solid rgb(185, 34, 34); */
+   width: 100px;
+  color: rgb(118, 20, 20)
+}
+

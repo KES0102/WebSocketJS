@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="./styleChat.css" type="text/css" rel="stylesheet">
+  </head>
+  <body>
+    <h1 id="header" style="">Чаты</h1>
+    fgfdfgfdgdfdfg
+    <!-- <form>
+      <input type="text" name="inputMessage"><br><br>
+      <input type="submit" value="Отправить">
+    </form> -->
+    <div id="divChat" class="divChat" >
+        <p><button class="button">user!!!1</button></p>
+        
+        
+    </div>
+    <p><button>Добавить чат</button></p>
+
+ 
+    
+
+  </body>
+  <script>
+  let arr=[]
+
+   const promis= new Promise(function(resolve, reject){
+     setTimeout(()=>{
+       arr.push(true)
+       console.log("Внутри setTimeout")
+       resolve(arr)
+     },500)
+    
+     console.log("Внутри функции в промисе")
+  })
+  promis.then( value=>console.log(value ) )
+  console.log("основной поток")
+  </script>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="./styleChat.css" type="text/css" rel="stylesheet">
+    <title>Чаты</title>
+  </head>
+  <body>
+    <h1 id="header" style="">Чаты | {{port}} <span id="spanNick">{{nik}}</span></h1>
+    
+    <!-- <form>
+      <input type="text" name="inputMessage"><br><br>
+      <input type="submit" value="Отправить">
+    </form> -->
+    <div id="divChat" class="divButton" >
+      {{#each niks}}
+      <p><button class="button" onclick="getChat(event)">{{this}}</button></p>
+      {{/each}}       
+    </div>
+    <div class="divChat" id="divHistory"></div>
+
+    {{!-- <p><button>Добавить чат</button></p>    --}}
+    <p><input id="inputSMS" type="text" required  maxlength="100" autocomplete="off"><button id="buttonSMS" onclick="sendSMS()">Отправить</button></p>   
+
+  </body>
+
+  <script>
+    let myWs={};
+    //let user1 = getCookie('name');
+    let user1 = document.getElementById("spanNick").innerHTML;
+    console.log(`nick: ${user1}`)
+    let user2="";
+//---------Запрашивает историю чата для user1 и user2    
+function getChat(event){
+      console.log("Запрашиваю историю");
+      user2=event.currentTarget.innerHTML;
+      for(let p of divChat.children){
+        p.firstElementChild.classList.remove("buttonClick")
+      }
+      event.currentTarget.classList.add("buttonClick")
+
+    fetch("/getChat", {
+      method: "POST",
+      headers: {"accept": "application/json", "Content-type": "application/json"},
+      body: JSON.stringify( {"user1": user1, 'user2': event.currentTarget.innerHTML} )
+    }).then( (res)=>{
+      return res.text();
+    }).then( (resText)=>{
+      printMessage( JSON.parse(resText) )
+    })
+      //console.log( getCookie("name") )
+      openWebSocket();
+    }
+
+//---------Возвращает куки с указанным name или undefined---
+function getCookie(name) {
+  let matches = document.cookie.match(new RegExp(
+    "(?:^|; )" + name.replace(/([\.$?*|{}\(\)\[\]\\\/\+^])/g, '\\$1') + "=([^;]*)"
+  ));
+  return matches ? decodeURIComponent(matches[1]) : undefined;
+}
+  
+//---------Выводит историю переписки-------------------------  
+function printMessage(arr){
+  console.log("Вывожу историю")
+  divHistory.innerHTML=""
+
+    for(let sms of arr){
+      const divSMS = document.createElement('div'), spanSMS=document.createElement("span");
+      //console.log( sms)
+      spanSMS.innerHTML = `${sms[2]}`;
+      if(user1==sms[0]){
+        divSMS.classList.add('divUser1');
+        spanSMS.classList.add('spanUser1')
+      }else{
+        divSMS.classList.add('divUser2');
+        spanSMS.classList.add('spanUser2')
+        
+      }
+      divSMS.append(spanSMS)
+      divHistory.append(divSMS)
+      divHistory.append(document.createElement('p'))
+      
+      divHistory.scrollTop = 9999
+
+    }
+
+  }
+
+//---------Отправка SMS--------------------------------------
+function sendSMS(event){
+  //console.log(inputSMS.value);
+  (function addSMS(){
+    const divSMS = document.createElement('div'),  spanSMS=document.createElement("span");
+      spanSMS.innerHTML = inputSMS.value;
+      divSMS.classList.add('divUser1');
+      spanSMS.classList.add('spanUser1')
+      divSMS.append(spanSMS)
+      divHistory.append(divSMS)
+      divHistory.append(document.createElement('p'))
+    divHistory.scrollTop = 9999
+  })()
+  myWs.send(JSON.stringify({
+    action: 'sendMessage',
+    nik1: user1,
+    nik2: user2,
+    message: inputSMS.value
+    }))
+    inputSMS.value=""
+}
+
+//----------Открытие WebSocket--------------------------------
+function openWebSocket(){
+
+  // Socket создание  185.26.122.18
+  //myWs = new WebSocket('wss://kes-site.ru:3000');
+   //myWs = new WebSocket('ws://localhost:8080');
+   myWs = new WebSocket("ws://localhost:8080");
+  //myWs = new WebSocket('ws://host1880467.hostland.pro');
+  //ws://host1880467.hostland.pro;
+  // Открытие Socket
+  myWs.onopen = function (eventOpen) {
+    //console.log(eventOpen);
+    console.log('connect');
+    myWs.send( JSON.stringify({
+    action: 'wsAdd', 
+    name: user1
+  }))
+  }
+
+  // Сообщение от сервера
+  myWs.onmessage = function (mesEvent) {    
+    const data = JSON.parse(mesEvent.data)
+    addMessage(data);
+
+    function addMessage(data){
+      const divSMS = document.createElement('div'), spanSMS=document.createElement("span");
+      //console.log( sms)
+      spanSMS.innerHTML = data.message;
+      
+      divSMS.classList.add('divUser2');
+      spanSMS.classList.add('spanUser2')
+        
+      divSMS.append(spanSMS)
+      divHistory.append(divSMS)
+      divHistory.append(document.createElement('p'))
+      divHistory.scrollTop=9999
+    }
+    console.log(mesEvent.data);
+    //console.log(mes);
+};
+
+ //var sock = new WebSocket("wss://echo.websocket.org");
+ /*
+ var sock = new WebSocket("ws://localhost:8080");
+ sock.onopen = function(event){
+  alert('Socket connection successfully');
+  
+ };
+ sock.onmessage = function(event){
+  console.log(event);
+ }
+ */
+}
+</script>
+</html>
